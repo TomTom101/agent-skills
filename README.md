@@ -30,7 +30,7 @@ Ziele: projekt-lokal `<projekt>/.agents/skills/`, global `~/.agents/skills/`.
 | [`logstore`](./skills/logstore/SKILL.md) | `logstore` | global — `~/.agents/skills` | Review centralized Proxmox guest and Home Assistant logs. |
 | [`mem-audit`](./skills/mem-audit/SKILL.md) | `mem-audit` | `agent` — TomTom101/tomtom-home (`.agents/skills`) | RAM allocation vs real usage audit for the Proxmox host, with pressure criteria that do not fall for the usual traps (page cache / tmpfs inflation,… |
 | [`preflight`](./skills/preflight/SKILL.md) | `preflight` | `agent` — TomTom101/tomtom-home (`.agents/skills`) | Proxmox pre-change health assessment for HP T630 hosts. |
-| [`reflect`](./skills/reflect/SKILL.md) | `reflect-learnings` | global — `~/.agents/skills` | Analyze recent conversations to extract reusable learnings, patterns, and prompts. |
+| [`reflect`](./skills/reflect-learnings/SKILL.md) | `reflect-learnings` | global — `~/.agents/skills` | Analyze recent conversations to extract reusable learnings, patterns, and prompts. |
 
 ## Herkunft
 
