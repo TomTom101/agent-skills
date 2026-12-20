@@ -18,8 +18,9 @@ npx skills add TomTom101/agent-skills -s preflight -g
 ```
 
 Der CLI erkennt das Layout `skills/<name>/SKILL.md` automatisch.
+Ziele: projekt-lokal `<projekt>/.agents/skills/`, global `~/.agents/skills/`.
 
-## Inhalt (8 Skills)
+## Inhalt (7 Skills)
 
 | Skill (Verzeichnis) | `name` | Herkunft | Zweck |
 |---|---|---|---|
@@ -29,12 +30,11 @@ Der CLI erkennt das Layout `skills/<name>/SKILL.md` automatisch.
 | [`logstore`](./skills/logstore/SKILL.md) | `logstore` | global — `~/.agents/skills` | Review centralized Proxmox guest and Home Assistant logs. |
 | [`mem-audit`](./skills/mem-audit/SKILL.md) | `mem-audit` | `agent` — TomTom101/tomtom-home (`.agents/skills`) | RAM allocation vs real usage audit for the Proxmox host, with pressure criteria that do not fall for the usual traps (page cache / tmpfs inflation,… |
 | [`preflight`](./skills/preflight/SKILL.md) | `preflight` | `agent` — TomTom101/tomtom-home (`.agents/skills`) | Proxmox pre-change health assessment for HP T630 hosts. |
-| [`proxmox`](./skills/proxmox/SKILL.md) | `proxmox` | `agent` — TomTom101/tomtom-home (`.agents/skills`) | Proxmox VE virtualization platform reference for VM/LXC management, clustering, storage, and networking. |
 | [`reflect`](./skills/reflect/SKILL.md) | `reflect-learnings` | global — `~/.agents/skills` | Analyze recent conversations to extract reusable learnings, patterns, and prompts. |
 
 ## Herkunft
 
-- **`agent` — TomTom101/tomtom-home (`.agents/skills`)** — 6: `analyze-video`, `host-backup`, `kleinanzeigen-watch`, `mem-audit`, `preflight`, `proxmox`
+- **`agent` — TomTom101/tomtom-home (`.agents/skills`)** — 5: `analyze-video`, `host-backup`, `kleinanzeigen-watch`, `mem-audit`, `preflight`
 - **global — `~/.agents/skills`** — 2: `logstore`, `reflect`
 
 ## Nicht enthalten (fremde Skills)
@@ -43,11 +43,12 @@ Bewusst nicht übernommen; Herkunft zur Nachvollziehbarkeit:
 
 | Skill(s) | Herkunft |
 |---|---|
-| `cavecrew`, `caveman`, `caveman-commit`, `caveman-compress`, `caveman-help`, `caveman-review`, `caveman-stats`, `compress` | https://github.com/juliusbrussee/caveman (belegt über `skills-lock.json` im agent-Repo) |
-| `home-assistant-best-practices` | https://github.com/homeassistant-ai/skills (belegt über `skills-lock.json`) |
-| `skill-creator` | Anthropic (mitgelieferte `LICENSE.txt`, Copyright) |
-| `minecraft-*` (19 Skills) | https://github.com/AIKUSAN/minecraft-agent-skills-bundle |
+| `cavecrew`, `caveman`, `caveman-commit`, `caveman-compress`, `caveman-help`, `caveman-review`, `caveman-stats` | https://github.com/juliusbrussee/caveman |
+| `home-assistant-best-practices`, `contrib-pr-review`, `my-pr-checker` | https://github.com/homeassistant-ai/skills |
+| `skill-creator` | https://github.com/anthropics/skills |
+| `minecraft-*` (20) | https://github.com/AIKUSAN/minecraft-agent-skills-bundle |
 | `spook` | https://github.com/frenck/spook (`plugins/spook/skills/spook`, MIT, © Franck Nijhof) |
+| `proxmox` | https://github.com/poindexter12/waypoint (`technologies/skills/proxmox`) — belegt über `~/.agents/.skill-lock.json` |
 
 ## Hinweis zur Portabilität
 
