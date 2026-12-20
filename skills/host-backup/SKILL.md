@@ -9,7 +9,7 @@ Dieser Skill triggert das Host-Backup-Skript, welches die Proxmox-Konfiguration 
 
 ## Ablauf des Backups
 
-Das Skript liegt unter `/home/opencode/agent/.agents/skills/host-backup/scripts/backup_pve_host.sh`. Es muss als **root** ausgeführt werden, da es direkten Lesezugriff auf `/var/lib/pve-cluster/config.db` benötigt.
+Das Skript liegt neben dieser SKILL.md unter `scripts/backup_pve_host.sh`. Es muss als **root** ausgeführt werden, da es direkten Lesezugriff auf `/var/lib/pve-cluster/config.db` benötigt.
 
 Da der `opencode` Agent standardmäßig nicht die Rechte hat, dieses Skript via `sudo` ohne Passwort auszuführen, musst du den User informieren und bitten, das Skript entweder:
 1. Manuell als `root` auszuführen.
@@ -18,9 +18,9 @@ Da der `opencode` Agent standardmäßig nicht die Rechte hat, dieses Skript via 
 ## Anweisungen für den Agenten
 
 Wenn der User ein Host-Backup anfordert:
-1. Erkläre kurz, dass das Backup-Skript unter `/home/opencode/agent/.agents/skills/host-backup/scripts/backup_pve_host.sh` vorbereitet ist.
+1. Erkläre kurz, dass das Backup-Skript bereitliegt (`scripts/backup_pve_host.sh` neben dieser SKILL.md).
 2. Zeige dem User den Inhalt des Backup-Ziels (`/external-hdd/pve-config-backups`), um zu validieren, dass es verfügbar ist (z. B. via `ls -la /external-hdd/pve-config-backups`).
-3. Bitte den User, das Skript per `sudo bash /home/opencode/agent/.agents/skills/host-backup/scripts/backup_pve_host.sh` auszuführen oder hilf ihm bei der Einrichtung eines Cronjobs.
+3. Bitte den User, das Skript per `sudo <SKILL_DIR>/scripts/backup_pve_host.sh` (ohne Argumente) auszuführen oder hilf ihm bei der Einrichtung eines Cronjobs.
 
 ## Cronjob Einrichtung (Anleitung für den User)
 
@@ -28,7 +28,8 @@ Wenn der User das Backup automatisieren will, gib ihm diese Befehle für die Roo
 
 ```bash
 # Proxmox Host Backup jeden Tag um 03:00 Uhr nachts
-0 3 * * * /home/opencode/agent/.agents/skills/host-backup/scripts/backup_pve_host.sh >> /var/log/pve-host-backup.log 2>&1
+# Cron braucht einen absoluten Pfad, z. B. <projekt>/.agents/skills/host-backup/scripts/backup_pve_host.sh
+0 3 * * * <ABSOLUTER_PFAD>/scripts/backup_pve_host.sh >> /var/log/pve-host-backup.log 2>&1
 ```
 
 ## Restore Prozess

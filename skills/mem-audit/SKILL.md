@@ -42,7 +42,9 @@ the two classic misreadings cannot happen:
 ## Command
 
 ```bash
-/home/opencode/agent/.agents/skills/mem-audit/scripts/mem-audit.sh
+# <SKILL_DIR> = Verzeichnis dieser SKILL.md
+#   (<projekt>/.agents/skills/mem-audit/)
+<SKILL_DIR>/scripts/mem-audit.sh
 ```
 
 **Do not run it with `sudo`** — `sudo` needs a tty here. The script calls

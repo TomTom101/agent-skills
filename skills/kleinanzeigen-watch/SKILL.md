@@ -6,11 +6,10 @@ description: Runs the kleinanzeigen.de search jobs defined in a YAML file (defau
 # kleinanzeigen-watch
 
 All search jobs live in a YAML file, format documented in its header comment.
-Default: `./kleinanzeigen.yaml`; the live one sits at the repository root
-(`/home/opencode/agent/kleinanzeigen.yaml`).
+Default: `./kleinanzeigen.yaml`; the live one sits at the project root.
 Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
 
-`W="/home/opencode/agent/.agents/skills/kleinanzeigen-watch/watch.py --config <yaml>"` (uv script, needs `uv`).
+`W="<SKILL_DIR>/watch.py --config <yaml>"` (`<SKILL_DIR>` = Verzeichnis dieser SKILL.md) (uv script, needs `uv`).
 
 ## Workflow
 

@@ -24,14 +24,18 @@ Run this skill before any non-trivial system change.
 
 ## Command
 
+`preflight.sh` liegt neben dieser SKILL.md im Unterordner `scripts/`
+(`<SKILL_DIR>` = Verzeichnis dieser SKILL.md, z. B.
+`<projekt>/.agents/skills/preflight/`):
+
 ```bash
-/home/opencode/agent/.agents/skills/preflight/scripts/preflight.sh
+<SKILL_DIR>/scripts/preflight.sh
 ```
 
 Optional log artifact:
 
 ```bash
-/home/opencode/agent/.agents/skills/preflight/scripts/preflight.sh --log
+<SKILL_DIR>/scripts/preflight.sh --log
 ```
 
 ## Available Modes
