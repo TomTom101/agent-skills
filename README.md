@@ -35,7 +35,7 @@ Ziele: projekt-lokal `<projekt>/.agents/skills/`, global `~/.agents/skills/`.
 ## Herkunft
 
 - **`agent` — TomTom101/tomtom-home (`.agents/skills`)** — 5: `analyze-video`, `host-backup`, `kleinanzeigen-watch`, `mem-audit`, `preflight`
-- **global — `~/.agents/skills`** — 2: `logstore`, `reflect`
+- **global — `~/.agents/skills`** — 2: `logstore`, `reflect-learnings`
 
 ## Nicht enthalten (fremde Skills)
 
