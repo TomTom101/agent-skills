@@ -1,6 +1,6 @@
 ---
 name: kleinanzeigen-watch
-description: Runs the kleinanzeigen.de search jobs defined in a YAML file (default ./kleinanzeigen.yaml, e.g. DDR4 RAM by €/GB, Echo Show 5 Gen 1/2), filters offers by title/description regex, price range and optional price-per-quantity metric, deduplicates against prior runs and reports the new matches as a result table. Use when the user asks to run the kleinanzeigen watch, check deals for a configured search, add/change a search job, or when the periodic cron fires.
+description: Runs the kleinanzeigen.de search jobs defined in a YAML file (default ./kleinanzeigen.yaml, e.g. DDR4 RAM by €/GB, Echo Show 5 Gen 1/2), filters offers by title/description regex, price range and optional price-per-quantity metric, decides whole-text criteria (generation, kids/defect/accessory, pickup-only location, domestic shipping) with a cheap subagent on the detail page, deduplicates against prior runs and reports the new matches as a result table. Use when the user asks to run the kleinanzeigen watch, check deals for a configured search, add/change a search job, or when the periodic cron fires.
 ---
 
 # kleinanzeigen-watch
@@ -16,8 +16,21 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
 1. `$W list` → searches with `id`, `url`, `needs_detail`.
 2. Per search, scrape `url` with the ScraperAPI MCP server's `scrape` tool (`output_format: markdown`, `render: true`), pipe the markdown to `$W filter --search <id>`.
    Output: `matches` (done, already marked seen) and `pending_detail` (candidates needing a description check).
-3. Per `pending_detail` item: scrape its `url` the same way, pipe to `$W detail --search <id> --url <url>`.
-   `match: true` → add the item to the matches. Every checked ad is marked seen, so each detail page is scraped once.
+3. Per `pending_detail` item: scrape its `url` the same way.
+   - Feed the markdown to `$W detail --search <id> --url <url>` in every case — that marks the ad seen, so each detail page is scraped exactly once.
+   - The **match decision** has two paths:
+     - search **without** `criteria`: the `match` field of `$W detail` decides (regex only).
+     - search **with** `criteria`: give the detail page to a **cheap subagent** and let its verdict decide. One detail page per subagent (`agent: general`, `model: melious/glm-5.3-flash#low`): pass the detail-page markdown and the search's `criteria` block, nothing else, and ask for strict JSON only:
+
+       ```json
+       {"match": true, "generation": "1|2|3|unknown", "reject": ["kids|defekt|zubehoer|gen3"],
+        "pickup_only": false, "location_ok": true, "origin_ok": true, "notes": ["one short hint"]}
+       ```
+
+       - `match: false` as soon as one `criteria.reject` point applies, an explicit other model is named (H97N6S, "3. Generation", 2023), the item does not ship to/from Germany (`shipping_only_domestic_de`), or the ad is pickup-only outside `criteria.pickup_only_ok`.
+       - `generation: "unknown"` is a match (`generation_unknown: show`) but must be called out in the report.
+       - A UK/foreign power plug is a note, not a rejection, as long as the ad ships from Germany.
+   - `match: true` → add the item to the matches.
 4. Display the result table in the reply — no mail, no external notification.
    One section per search with matches, one row per new match:
 
@@ -40,5 +53,6 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
 
 - Ads marked `Gesuch` are skipped.
 - `title` / `description`: every `include` regex must match, no `exclude` regex may match (case-insensitive).
+- `criteria` (optional, per search): semantic rules the detail page is judged against by the cheap subagent — generation/models, `reject` reasons (Kids, defekt, Zubehör, Gen 3), `shipping_only_domestic_de`, `pickup_only_ok`. Only things a regex can decide belong in `title`/`description`; anything that needs reading the ad goes here.
 - `price.min/max` goes into the search URL and is enforced on the parsed price (`VB` counts as the nominal price).
 - `metric`: quantity from `extractor` (Python function in `extractors.py`) or `patterns` (regex with `(?P<size>)`, optional `(?P<count>)`; total = count × size). Requires unit ≥ `min_unit` and price / total ≤ `max`.
