@@ -14,7 +14,7 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
 ## Workflow
 
 1. `$W list` → searches with `id`, `url`, `needs_detail`.
-2. Per search, scrape `url` with the ScraperAPI MCP server's `scrape` tool (`output_format: markdown`, `render: true`), pipe the markdown to `$W filter --search <id>`.
+2. Per search, scrape **every** URL in `urls` with the ScraperAPI MCP server's `scrape` tool (`output_format: markdown`, `render: true`) — page 1, then `seite:2` up to `pages` — and pipe all pages concatenated into one `$W filter --search <id>` call. Overlap between pages is harmless: the seen-state deduplicates by ad id.
    Output: `matches` (done, already marked seen) and `pending_detail` (candidates needing a description check).
 3. Per `pending_detail` item: scrape its `url` the same way.
    - Feed the markdown to `$W detail --search <id> --url <url>` in every case — that marks the ad seen, so each detail page is scraped exactly once.
@@ -55,4 +55,5 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
 - `title` / `description`: every `include` regex must match, no `exclude` regex may match (case-insensitive).
 - `criteria` (optional, per search): semantic rules the detail page is judged against by the cheap subagent — generation/models, `reject` reasons (Kids, defekt, Zubehör, Gen 3), `shipping_only_domestic_de`, `pickup_only_ok`. Only things a regex can decide belong in `title`/`description`; anything that needs reading the ad goes here.
 - `price.min/max` goes into the search URL and is enforced on the parsed price (`VB` counts as the nominal price).
+- `pages` (optional, default 1): how many result pages `list` builds URLs for (`/seite:N/`). Page 1 alone is only the newest ~25 ads of a search; deeper pages cost one extra scrape each and only add older ads.
 - `metric`: quantity from `extractor` (Python function in `extractors.py`) or `patterns` (regex with `(?P<size>)`, optional `(?P<count>)`; total = count × size). Requires unit ≥ `min_unit` and price / total ≤ `max`.
