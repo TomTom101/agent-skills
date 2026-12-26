@@ -138,15 +138,32 @@ def extract_description(md: str) -> str:
 # ---------- commands ----------
 
 
+def page_url(url: str, page: int) -> str:
+    """Kleinanzeigen stellt /seite:N/ direkt vor das Suchwort."""
+    if page <= 1:
+        return url
+    try:
+        prefix, query, tail = url.rsplit("/", 2)
+    except ValueError:
+        return url
+    return f"{prefix}/seite:{page}/{query}/{tail}"
+
+
 def cmd_list(cfg, _cfg_path, _args):
-    return [
-        {
-            "id": s["id"],
-            "url": search_url(s),
-            "needs_detail": bool(s.get("description")),
-        }
-        for s in cfg["searches"]
-    ]
+    out = []
+    for s in cfg["searches"]:
+        url = search_url(s)
+        pages = max(1, int(s.get("pages", 1)))
+        out.append(
+            {
+                "id": s["id"],
+                "url": url,
+                "urls": [url if p == 1 else page_url(url, p) for p in range(1, pages + 1)],
+                "pages": pages,
+                "needs_detail": bool(s.get("description")),
+            }
+        )
+    return out
 
 
 def cmd_filter(cfg, cfg_path, args):
