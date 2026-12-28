@@ -28,6 +28,7 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
        ```
 
        - `match: false` as soon as one `criteria.reject` point applies, an explicit other model is named (H97N6S, "3. Generation", 2023), the item does not ship to/from Germany (`shipping_only_domestic_de`), or the ad is pickup-only outside `criteria.pickup_only_ok`.
+       - **Guard:** `match` is also false when `reject` is non-empty or `pickup_only` is true while `location_ok` is false — the model's own `match` field never overrides that (seen in practice: `match: true` next to `pickup_only: true, location_ok: false`).
        - `generation: "unknown"` is a match (`generation_unknown: show`) but must be called out in the report.
        - A UK/foreign power plug is a note, not a rejection, as long as the ad ships from Germany.
    - `match: true` → add the item to the matches.
@@ -48,6 +49,20 @@ Seen ad IDs are stored per search in `<yaml-stem>.state.json` next to it.
    - Searches without matches: report the count only, no empty table.
 
 5. No matches anywhere: report briefly, no table.
+
+## Wenn ScraperAPI ausfällt (Notfall)
+
+Antwortet `scrape` auf **jede** URL mit 403 — auch auf `https://example.com/` —, liegt es nicht an der Suche, sondern am Dienst (ScraperAPI-Statusseite prüfen; `ai_parser_list` antwortet in dem Fall trotzdem, Key und Account sind also in Ordnung). Dann die Trefferliste host-seitig holen: die serverseitig gerenderte Seite enthält pro Inserat einen `ld+json`-Block mit **Titel und vollständiger Beschreibung**, ein Abruf pro Seite genügt also — auch ohne Detail-Scrapes:
+
+```bash
+python3 <SKILL_DIR>/ka_fetch.py "<url aus $W list>" --pages 3 \
+  --markdown /tmp/ka-list.md --json /tmp/ka-ads.json
+$W filter --search <id> < /tmp/ka-list.md
+```
+
+- `<SKILL_DIR>/ka_fetch.py` (stdlib, kein uv nötig) erzeugt genau das Markdown, das `$W filter` erwartet.
+- Die JSON-Sidecar (`--json`) liefert je Kandidat `description`, `city` und `shipping` — damit lässt sich Schritt 3 vollständig bedienen: `$W detail` mit der Beschreibung füttern (Seen-Markierung) und dieselbe Beschreibung dem Subagenten geben, ohne die Detailseite separat zu scrapen.
+- Bewusst nur Notfallweg: ScraperAPI bleibt der Hauptweg. Der Direktabruf hängt am Bot-Schutz von Kleinanzeigen (ein Aufruf pro Seite und Lauf genügt; bei 403/429 abbrechen und den Ausfall melden).
 
 ## Filter semantics
 
