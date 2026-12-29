@@ -62,7 +62,12 @@ $W filter --search <id> < /tmp/ka-list.md
 
 - `<SKILL_DIR>/ka_fetch.py` (stdlib, kein uv nötig) erzeugt genau das Markdown, das `$W filter` erwartet.
 - Die JSON-Sidecar (`--json`) liefert je Kandidat `description`, `city` und `shipping` — damit lässt sich Schritt 3 vollständig bedienen: `$W detail` mit der Beschreibung füttern (Seen-Markierung) und dieselbe Beschreibung dem Subagenten geben, ohne die Detailseite separat zu scrapen.
-- Bewusst nur Notfallweg: ScraperAPI bleibt der Hauptweg. Der Direktabruf hängt am Bot-Schutz von Kleinanzeigen (ein Aufruf pro Seite und Lauf genügt; bei 403/429 abbrechen und den Ausfall melden).
+- **Achtung, 250-Zeichen-Grenze:** die Trefferliste kappt längere Beschreibungen (endet auf `...`). Genau dort stehen oft die Ausschlussgründe („nur Abholung in …"). Für Kandidaten mit gekappter Beschreibung den vollen Text nachladen — **nur für Kandidaten**, nicht für alle Treffer:
+
+  ```bash
+  python3 <SKILL_DIR>/ka_fetch.py --detail "<url>"   # -> {"url":…,"description":…}
+  ```
+- Bewusst nur Notfallweg: ScraperAPI bleibt der Hauptweg. Der Direktabruf hängt am Bot-Schutz von Kleinanzeigen (eine Anfrage pro Seite und Lauf; Detailseiten nur für gekappte Kandidaten; bei 403/429 abbrechen und den Ausfall melden).
 
 ## Filter semantics
 
